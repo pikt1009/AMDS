@@ -61,11 +61,26 @@ All hyperparameters and paths in this repository are centralized in [`config.yam
 
 ---
 
-## 5. SL Module: Qwen3-8B Semantic Guidance & LLM-Guided Q-Learning
+## 5. SL Module: Qwen3-8B-Instruct Semantic Guidance & LLM-Guided Q-Learning
+
+### 5.1 LLM Model & Serving Configuration (`Qwen3-8B-Instruct`)
+
+| Aspect | Unified Setting | Purpose / Notes |
+| :--- | :--- | :--- |
+| **Paper LLM Model** | `Qwen3-8B-Instruct` (frozen, no fine-tuning) | Referenced in Section III-B (`[35]`) and Section IV-B for semantic threat prediction & vulnerability weighting |
+| **Deployment Format & Quantization** | `Qwen3-8B-Q4_K_M.gguf` (5.03 GB; SHA-256: `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785`) | 4-bit K-quant GGUF fits cleanly inside GPU VRAM alongside PyTorch AIM & RL tensors |
+| **Inference Engine** | `llama-cpp-python==0.3.16` compiled with CUDA 11.8 (`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89`) | Full GPU offload (`n_gpu_layers=-1`), `flash_attn=True`, `use_mmap=True` |
+| **Context & Batching** | `n_ctx = 2048`, `n_batch = 512`, `logits_all = False`, `temperature = 0.0` | Accommodates $10$-step threat history ($C=6$ or $10$) + $10\times C$ CVSS vulnerability matrix (~679 / ~1085 prompt tokens) |
+| **Reasoning Suppression** | `/no_think` in system prompt + prefilled empty block `<think>\n\n</think>\n` | Disables multi-sentence chain-of-thought reasoning to keep control-plane latency deterministic |
+| **First-Token Logit Extraction** | Map classes $0 \dots C-1 \to$ single-token letters `A..F` (CICIDS) / `A..J` (UNSW); run `eval(prompt)` and extract `r^(t+Delta)` from final logit vector via $\hat{\mathbf{z}}^{(t+\Delta)} = \mathrm{softmax}(\mathbf{r}^{(t+\Delta)})$ (Eq. 5) | Directly realizes Eq. (5) in a single forward pass without autoregressive JSON decoding (`1000/1000` valid probability vectors) |
+| **Intra-Cycle KV-Cache Reuse** | Append `\nVulnerability weight class:` (`psi_suffix`) and run `eval(psi_suffix)` without `reset()` | Reuses the prompt's GPU KV-cache to extract $\boldsymbol{\psi}^{(t)}$ in one incremental step |
+| **Hallucination / Validation Guard** | Verify finiteness, $[0, 1]$ bounds, and $\sum \hat{z}_c = 1$; fallback to $\boldsymbol{\psi} = \mathbf{1}/C$ and $\hat{\mathbf{z}} = \mathbf{z}^{(t)}$ | Section IV-B safety guard (`0/1000` fallbacks observed under logit extraction) |
+
+### 5.2 Semantic Calibration & Q-Learning Parameters
 
 | Paper Symbol | Config Key / Variable | Unified Value | Reference |
 | :--- | :--- | :--- | :--- |
-| LLM Backbone | `sl_qwen.model_name` | `Qwen3-8B-Q4_K_M.gguf` (`n_ctx=2048`, `n_batch=512`, `n_gpu_layers=-1`, `flash_attn=True`) | Section III-B, `experiments/run_first_token_eval.py` |
+| LLM Backbone | `sl_qwen.paper_model_name` / `gguf_file` | `Qwen3-8B-Instruct` (`Qwen3-8B-Q4_K_M.gguf`) | Section III-B, `amds/qwen_predictor.py` |
 | Inference Strategy | `sl_qwen.inference_mode` | Single-step first-token logit extraction ($\hat{\mathbf{z}}^{(t+\Delta)} = \mathrm{softmax}(\mathbf{r}^{(t+\Delta)})$ via Eq. 5) + KV-cache reuse for $\boldsymbol{\psi}^{(t)}$ | Section III-B & V-E |
 | $\lambda_u$ | `sl_qwen.confidence_sensitivity_lambda_u` | `1.0` ($u^{(t)} = \exp(-\lambda_u L_{\text{val}}^{(t)})$) | Section III-B |
 | $\kappa$ | `sl_qwen.semantic_calibration_kappa` | `0.5` ($\mathbf{z}^{(t)} = \mathrm{norm}(\mathbf{s} \odot [\mathbf{1} + \kappa(1 - u^{(t)})\boldsymbol{\psi}^{(t)}])$) | Eq. (4) |
@@ -89,3 +104,14 @@ All hyperparameters and paths in this repository are centralized in [`config.yam
 | **ERL** [28] | GPU PPO Actor-Critic (`128->128`, rollout `16`, `3` epochs, clip `0.20`, `lr=3e-4`) + encryption-layer cost | `experiments/run_baselines_full_e2e.py` |
 | **HCVCS** [18] & **MDSF** [6] | Exhaustive $\binom{10}{5} = 252$ candidate schemes (symbiotic diversity TOPSIS / MTG inconsistency switching) | `experiments/run_baselines_full_e2e.py` |
 | **TTTA, HHAC, MDHR, HTSN** | `StandardCNN` perception + complete scheduling controller + JSONL command publication | `experiments/run_baselines_full_e2e.py` |
+
+---
+
+## 7. Hardware & Software Testbed (`runtime_audit.json`)
+
+| Item | Specification |
+| :--- | :--- |
+| **GPU** | NVIDIA vGPU-32GB (Ada Lovelace `sm_89`) |
+| **CUDA / PyTorch** | CUDA 11.8 (`nvcc V11.8.89`), PyTorch `2.7.1+cu118` |
+| **Python / LLM Runtime** | Python `3.10`, `llama-cpp-python==0.3.16` (`GGML_CUDA=on`, `flash_attn=True`) |
+| **Timing Synchronization** | `torch.cuda.synchronize()` enforced at all stage and cycle boundaries |

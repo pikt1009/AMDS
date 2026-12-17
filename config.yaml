@@ -59,16 +59,27 @@ daml:
   historical_baseline_window: 10
 
 sl_qwen:
-  model_name: "Qwen3-8B-Q4_K_M"
+  paper_model_name: "Qwen3-8B-Instruct"   # Frozen pretrained LLM from Section III-B & IV-B
+  gguf_quantization: "Q4_K_M"
+  gguf_file: "Qwen3-8B-Q4_K_M.gguf"
+  gguf_sha256: "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+  runtime_backend: "llama-cpp-python==0.3.16 (GGML_CUDA=on, sm_89)"
   inference_mode: "single_step_first_token_logit_with_kv_reuse"
+  thinking_mode: "disabled (/no_think + empty <think> block)"
   n_ctx: 2048
   n_batch: 512
-  n_gpu_layers: -1                    # Full GPU offload
+  n_gpu_layers: -1                        # Full GPU offload across all transformer layers
   flash_attn: true
+  logits_all: false
+  temperature: 0.0
+  class_token_alphabet: "A..J"            # Single-token IDs: A..F (CICIDS C=6), A..J (UNSW C=10)
+  psi_kv_suffix: "\\nVulnerability weight class:"
+  fallback_psi: "uniform 1/C"
+  fallback_forecast: "calibrated z^(t)"
   threat_history_len: 10
   confidence_sensitivity_lambda_u: 1.0
-  semantic_calibration_kappa: 0.5     # Eq. (4)
-  predictive_gain_rho: 0.1            # Eq. (3) lambda_pred = rho * (1 - u^(t))
+  semantic_calibration_kappa: 0.5         # Eq. (4)
+  predictive_gain_rho: 0.1                # Eq. (3) lambda_pred = rho * (1 - u^(t))
 
 scheduling:
   executor_pool_N: 10
@@ -115,3 +126,10 @@ baselines:
   hcvcs:
     topsis_weights: [0.55, 0.30, 0.15] # [heterogeneity, confidence, risk]
     candidate_combinations_at_R5: 252  # C(10, 5)
+
+hardware:
+  gpu: "NVIDIA vGPU-32GB (Ada Lovelace sm_89)"
+  cuda: "11.8"
+  python: "3.10"
+  pytorch: "2.7.1+cu118"
+  llama_cpp_python: "0.3.16 (GGML_CUDA=on)"
