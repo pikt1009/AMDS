@@ -1,0 +1,230 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA vGPU-32GB",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "total_runtime_seconds": 575.98,
+  "datasets": {
+    "UNSW-NB15": {
+      "dataset": "UNSW-NB15",
+      "raw_rows": 257673,
+      "dedup_rows": 151239,
+      "conflicting_fingerprints_dropped": 2445,
+      "fingerprint_overlap": 0,
+      "heldout_classes": [
+        "Shellcode",
+        "Worms"
+      ],
+      "known_classes": [
+        "Normal",
+        "Analysis",
+        "Backdoor",
+        "DoS",
+        "Exploits",
+        "Fuzzers",
+        "Generic",
+        "Reconnaissance"
+      ],
+      "feature_dim": 70,
+      "partition_counts": {
+        "train": {
+          "Normal": 59715,
+          "Exploits": 17815,
+          "Fuzzers": 13124,
+          "Reconnaissance": 5893,
+          "Generic": 5098,
+          "DoS": 2536,
+          "Analysis": 315,
+          "Backdoor": 244
+        },
+        "validation": {
+          "Normal": 12796,
+          "Exploits": 3818,
+          "Fuzzers": 2812,
+          "Reconnaissance": 1263,
+          "Generic": 1092,
+          "DoS": 544,
+          "Analysis": 67,
+          "Backdoor": 53
+        },
+        "test_known": {
+          "Normal": 12797,
+          "Exploits": 3818,
+          "Fuzzers": 2813,
+          "Reconnaissance": 1263,
+          "Generic": 1093,
+          "DoS": 544,
+          "Analysis": 68,
+          "Backdoor": 53
+        },
+        "test_unknown": {
+          "Shellcode": 1446,
+          "Worms": 159
+        }
+      }
+    },
+    "CICIDS-2018": {
+      "dataset": "CICIDS-2018",
+      "source_counts": {
+        "Benign": 3217797,
+        "FTP-BruteForce": 193354,
+        "SSH-Bruteforce": 187589,
+        "DoS attacks-GoldenEye": 41508,
+        "DoS attacks-Slowloris": 10990,
+        "DoS attacks-Hulk": 461912,
+        "DoS attacks-SlowHTTPTest": 139890,
+        "DDOS attack-HOIC": 686012,
+        "DDOS attack-LOIC-UDP": 1730,
+        "Bot": 286191
+      },
+      "sampled_rows": 61730,
+      "dedup_rows": 58449,
+      "conflicting_fingerprints_dropped": 0,
+      "fingerprint_overlap": 0,
+      "heldout_classes": [
+        "Bot"
+      ],
+      "known_classes": [
+        "Benign",
+        "DDOS attack-HOIC",
+        "DDOS attack-LOIC-UDP",
+        "DoS attacks-GoldenEye",
+        "DoS attacks-Hulk",
+        "DoS attacks-SlowHTTPTest",
+        "DoS attacks-Slowloris",
+        "FTP-BruteForce",
+        "SSH-Bruteforce"
+      ],
+      "feature_dim": 67,
+      "partition_counts": {
+        "train": {
+          "Benign": 8397,
+          "DoS attacks-GoldenEye": 4200,
+          "DDOS attack-HOIC": 4198,
+          "DoS attacks-Hulk": 4196,
+          "DoS attacks-Slowloris": 3993,
+          "SSH-Bruteforce": 3987,
+          "FTP-BruteForce": 3577,
+          "DoS attacks-SlowHTTPTest": 2950,
+          "DDOS attack-LOIC-UDP": 1211
+        },
+        "validation": {
+          "Benign": 1800,
+          "DDOS attack-HOIC": 900,
+          "DoS attacks-GoldenEye": 900,
+          "DoS attacks-Hulk": 899,
+          "DoS attacks-Slowloris": 856,
+          "SSH-Bruteforce": 855,
+          "FTP-BruteForce": 767,
+          "DoS attacks-SlowHTTPTest": 632,
+          "DDOS attack-LOIC-UDP": 259
+        },
+        "test_known": {
+          "Benign": 1803,
+          "DDOS attack-HOIC": 900,
+          "DoS attacks-GoldenEye": 900,
+          "DoS attacks-Hulk": 900,
+          "DoS attacks-Slowloris": 856,
+          "SSH-Bruteforce": 855,
+          "FTP-BruteForce": 767,
+          "DoS attacks-SlowHTTPTest": 633,
+          "DDOS attack-LOIC-UDP": 260
+        },
+        "test_unknown": {
+          "Bot": 1500
+        }
+      }
+    }
+  },
+  "paired_t_tests": [
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs Baseline-CNN (Old)",
+      "metric": "macro_f1",
+      "diff_mean": 0.4982107364904925,
+      "p_value": 3.857733109165434e-05
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs Baseline-CNN (Old)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.8139563862928348,
+      "p_value": 0.00020410343172378126
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs Standard-CNN (Max+Avg)",
+      "metric": "macro_f1",
+      "diff_mean": -0.006328741551837847,
+      "p_value": 0.0011350722177275723
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs Standard-CNN (Max+Avg)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.029532710280373787,
+      "p_value": 0.0003598561813160783
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs AIM-DAML (Closed-Set)",
+      "metric": "macro_f1",
+      "diff_mean": 0.003627043509296346,
+      "p_value": 0.0014849584435304942
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "compare": "AIM-DAML+OpenSet vs AIM-DAML (Closed-Set)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.04797507788161994,
+      "p_value": 0.00016659853998762792
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs Baseline-CNN (Old)",
+      "metric": "macro_f1",
+      "diff_mean": 0.5322758082561132,
+      "p_value": 0.000307389954533542
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs Baseline-CNN (Old)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.4744,
+      "p_value": 3.134358994833497e-10
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs Standard-CNN (Max+Avg)",
+      "metric": "macro_f1",
+      "diff_mean": 0.0883830661124064,
+      "p_value": 0.013094950579276763
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs Standard-CNN (Max+Avg)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.40599999999999997,
+      "p_value": 0.011780150632063516
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs AIM-DAML (Closed-Set)",
+      "metric": "macro_f1",
+      "diff_mean": 0.09874890269345069,
+      "p_value": 0.006769361226635511
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "compare": "AIM-DAML+OpenSet vs AIM-DAML (Closed-Set)",
+      "metric": "unknown_recall",
+      "diff_mean": 0.4588000000000001,
+      "p_value": 0.008621308014355107
+    }
+  ]
+}

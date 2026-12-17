@@ -1,0 +1,561 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA vGPU-32GB",
+    "torch": "2.7.1+cu118",
+    "qwen_gguf": "/root/autodl-tmp/amds_qwen_cpu_benchmark/Qwen3-8B-Q4_K_M.gguf",
+    "qwen_load_s": 2.5057126730680466
+  },
+  "protocol": {
+    "R": 5,
+    "repeats": 5,
+    "warmup_e2e": 20,
+    "cycles_per_run_e2e": 200,
+    "total_measured_cycles_e2e": 1000,
+    "llm_inference_mode": "single_step_first_token_logit_with_kv_reuse",
+    "daml_policy": "Offline trained + DAML meta-updated checkpoint; deployed inference measured per cycle; periodic drift-triggered OnlineDAML measured separately."
+  },
+  "periodic_online_daml": {
+    "CICIDS-2018": {
+      "mean_ms": 1353.3000111579895,
+      "median_ms": 1397.2581624984741,
+      "p95_ms": 1399.3651032447815
+    },
+    "UNSW-NB15": {
+      "mean_ms": 1342.2606199979782,
+      "median_ms": 1400.8098989725113,
+      "p95_ms": 1409.1625034809113
+    }
+  },
+  "e2e_cicids": {
+    "dataset": "CICIDS-2018",
+    "mode": "AMDS (End-to-End)",
+    "run_means_ms": [
+      117.89865486323833,
+      118.7625240534544,
+      118.32616440951824,
+      118.62151592969894,
+      118.83379139006138
+    ],
+    "cross_run_mean_ms": 118.48853012919426,
+    "cross_run_std_ms": 0.38284418770414286,
+    "components": [
+      {
+        "component": "packet_preprocessing_representation",
+        "mean_ms": 1.2058183401823044,
+        "median_ms": 1.2106001377105713,
+        "p95_ms": 1.354200392961502,
+        "std_ms": 0.14123316171054492
+      },
+      {
+        "component": "daml_cnn_perception",
+        "mean_ms": 0.9859551042318344,
+        "median_ms": 0.9943097829818726,
+        "p95_ms": 1.0939642786979675,
+        "std_ms": 0.09969048384590426
+      },
+      {
+        "component": "aim_module_total",
+        "mean_ms": 2.191773444414139,
+        "median_ms": 2.20557302236557,
+        "p95_ms": 2.431937307119369,
+        "std_ms": 0.2299427896027038
+      },
+      {
+        "component": "qwen3_semantic_prediction",
+        "mean_ms": 115.734080940485,
+        "median_ms": 115.80712348222733,
+        "p95_ms": 117.03648939728737,
+        "std_ms": 0.8920482279014065
+      },
+      {
+        "component": "llm_guided_scheduling",
+        "mean_ms": 0.428045853972435,
+        "median_ms": 0.42705237865448,
+        "p95_ms": 0.47301575541496277,
+        "std_ms": 0.05557907030317154
+      },
+      {
+        "component": "sl_module_total",
+        "mean_ms": 116.16212679445744,
+        "median_ms": 116.23816937208176,
+        "p95_ms": 117.48860627412796,
+        "std_ms": 0.9055886323908697
+      },
+      {
+        "component": "control_publication_overhead",
+        "mean_ms": 0.13462989032268524,
+        "median_ms": 0.13637542724609375,
+        "p95_ms": 0.15341266989707947,
+        "std_ms": 0.01769249037382595
+      },
+      {
+        "component": "complete_amds_cycle",
+        "mean_ms": 118.48853012919426,
+        "median_ms": 118.56018751859665,
+        "p95_ms": 120.00345140695572,
+        "std_ms": 1.0400988980293489
+      }
+    ],
+    "valid_pred_count": 1000,
+    "fallback_count": 0,
+    "total_measured_cycles": 1000,
+    "avg_prompt_tokens": 678.99,
+    "invalid_samples": []
+  },
+  "e2e_unsw": {
+    "dataset": "UNSW-NB15",
+    "mode": "AMDS (End-to-End)",
+    "run_means_ms": [
+      172.7498447149992,
+      173.73934231698513,
+      172.93110221624374,
+      173.35550777614117,
+      172.85599902272224
+    ],
+    "cross_run_mean_ms": 173.1263592094183,
+    "cross_run_std_ms": 0.4126864561125669,
+    "components": [
+      {
+        "component": "packet_preprocessing_representation",
+        "mean_ms": 1.2592833936214447,
+        "median_ms": 1.2566596269607544,
+        "p95_ms": 1.4199316501617432,
+        "std_ms": 0.14155062180406824
+      },
+      {
+        "component": "daml_cnn_perception",
+        "mean_ms": 1.003626212477684,
+        "median_ms": 1.0125339031219482,
+        "p95_ms": 1.0852523148059845,
+        "std_ms": 0.08702328515444928
+      },
+      {
+        "component": "aim_module_total",
+        "mean_ms": 2.2629096060991287,
+        "median_ms": 2.270616590976715,
+        "p95_ms": 2.484077960252762,
+        "std_ms": 0.21497257025399596
+      },
+      {
+        "component": "qwen3_semantic_prediction",
+        "mean_ms": 170.2858324199915,
+        "median_ms": 170.23182660341263,
+        "p95_ms": 171.6123305261135,
+        "std_ms": 1.5290450507139903
+      },
+      {
+        "component": "llm_guided_scheduling",
+        "mean_ms": 0.4363396316766739,
+        "median_ms": 0.4406645894050598,
+        "p95_ms": 0.4817776381969452,
+        "std_ms": 0.047740855484655585
+      },
+      {
+        "component": "sl_module_total",
+        "mean_ms": 170.72217205166817,
+        "median_ms": 170.6663966178894,
+        "p95_ms": 172.01791629195213,
+        "std_ms": 1.5479650997953787
+      },
+      {
+        "component": "control_publication_overhead",
+        "mean_ms": 0.14127755165100098,
+        "median_ms": 0.1415535807609558,
+        "p95_ms": 0.15806257724761963,
+        "std_ms": 0.013264060632302063
+      },
+      {
+        "component": "complete_amds_cycle",
+        "mean_ms": 173.1263592094183,
+        "median_ms": 173.09240996837616,
+        "p95_ms": 174.56426918506622,
+        "std_ms": 1.6869850012677077
+      }
+    ],
+    "valid_pred_count": 1000,
+    "fallback_count": 0,
+    "total_measured_cycles": 1000,
+    "avg_prompt_tokens": 1085.082,
+    "invalid_samples": []
+  },
+  "fast_cicids": {
+    "dataset": "CICIDS-2018",
+    "mode": "AMDS (Cached LLM Prior)",
+    "run_means_ms": [
+      1.8919343501329422,
+      1.8021035939455032,
+      1.8350843340158463,
+      1.8465687334537506,
+      1.836979240179062
+    ],
+    "cross_run_mean_ms": 1.8425340503454208,
+    "cross_run_std_ms": 0.03231734936904123,
+    "components": [
+      {
+        "component": "packet_preprocessing_representation",
+        "mean_ms": 0.7774384915828705,
+        "median_ms": 0.7644593715667725,
+        "p95_ms": 0.8758358657360077,
+        "std_ms": 0.06921365972222118
+      },
+      {
+        "component": "daml_cnn_perception",
+        "mean_ms": 0.7169661074876785,
+        "median_ms": 0.7061511278152466,
+        "p95_ms": 0.8026190102100372,
+        "std_ms": 0.0691803986927248
+      },
+      {
+        "component": "aim_module_total",
+        "mean_ms": 1.494404599070549,
+        "median_ms": 1.468263566493988,
+        "p95_ms": 1.6719244420528412,
+        "std_ms": 0.1365512476085598
+      },
+      {
+        "component": "qwen3_semantic_prediction",
+        "mean_ms": 0.0006244927644729614,
+        "median_ms": 0.0006258487701416016,
+        "p95_ms": 0.0007152557373046875,
+        "std_ms": 5.392040887255339e-05
+      },
+      {
+        "component": "llm_guided_scheduling",
+        "mean_ms": 0.2800629734992981,
+        "median_ms": 0.27677416801452637,
+        "p95_ms": 0.32057836651802063,
+        "std_ms": 0.023055114345172375
+      },
+      {
+        "component": "sl_module_total",
+        "mean_ms": 0.28068746626377106,
+        "median_ms": 0.2774074673652649,
+        "p95_ms": 0.3212951123714447,
+        "std_ms": 0.023089344902189782
+      },
+      {
+        "component": "control_publication_overhead",
+        "mean_ms": 0.06744198501110077,
+        "median_ms": 0.06669759750366211,
+        "p95_ms": 0.07646307349205017,
+        "std_ms": 0.005041785521228316
+      },
+      {
+        "component": "complete_amds_cycle",
+        "mean_ms": 1.8425340503454208,
+        "median_ms": 1.8158107995986938,
+        "p95_ms": 2.067384123802185,
+        "std_ms": 0.1564146283710745
+      }
+    ],
+    "valid_pred_count": 1000,
+    "fallback_count": 0,
+    "total_measured_cycles": 1000,
+    "avg_prompt_tokens": 0.0,
+    "invalid_samples": []
+  },
+  "fast_unsw": {
+    "dataset": "UNSW-NB15",
+    "mode": "AMDS (Cached LLM Prior)",
+    "run_means_ms": [
+      1.8466734886169434,
+      1.8403513729572296,
+      1.9022660702466965,
+      2.0058991760015488,
+      1.9232846051454544
+    ],
+    "cross_run_mean_ms": 1.9036949425935745,
+    "cross_run_std_ms": 0.06725948986848514,
+    "components": [
+      {
+        "component": "packet_preprocessing_representation",
+        "mean_ms": 0.8110097646713257,
+        "median_ms": 0.7835477590560913,
+        "p95_ms": 0.9400010108947754,
+        "std_ms": 0.10512693029673778
+      },
+      {
+        "component": "daml_cnn_perception",
+        "mean_ms": 0.7303318083286285,
+        "median_ms": 0.7108375430107117,
+        "p95_ms": 0.8159689605236052,
+        "std_ms": 0.07872799349808239
+      },
+      {
+        "component": "aim_module_total",
+        "mean_ms": 1.5413415729999542,
+        "median_ms": 1.493610441684723,
+        "p95_ms": 1.743893325328827,
+        "std_ms": 0.17357685859197525
+      },
+      {
+        "component": "qwen3_semantic_prediction",
+        "mean_ms": 0.0006341338157653809,
+        "median_ms": 0.0006258487701416016,
+        "p95_ms": 0.0007301568984985352,
+        "std_ms": 6.439912524687313e-05
+      },
+      {
+        "component": "llm_guided_scheduling",
+        "mean_ms": 0.2914492338895798,
+        "median_ms": 0.281505286693573,
+        "p95_ms": 0.3414034843444824,
+        "std_ms": 0.04166896503659295
+      },
+      {
+        "component": "sl_module_total",
+        "mean_ms": 0.29208336770534515,
+        "median_ms": 0.28209388256073,
+        "p95_ms": 0.34210383892059326,
+        "std_ms": 0.04171628906720128
+      },
+      {
+        "component": "control_publication_overhead",
+        "mean_ms": 0.07027000188827515,
+        "median_ms": 0.06787478923797607,
+        "p95_ms": 0.08426681160926819,
+        "std_ms": 0.008018506547072847
+      },
+      {
+        "component": "complete_amds_cycle",
+        "mean_ms": 1.9036949425935745,
+        "median_ms": 1.841910183429718,
+        "p95_ms": 2.154625952243805,
+        "std_ms": 0.2142077764893112
+      }
+    ],
+    "valid_pred_count": 1000,
+    "fallback_count": 0,
+    "total_measured_cycles": 1000,
+    "avg_prompt_tokens": 0.0,
+    "invalid_samples": []
+  },
+  "baselines_cicids": [
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "OADSF",
+      "R": 5,
+      "mean_ms": 0.1858014188,
+      "std_ms": 0.00476148104716181,
+      "run_means_ms": [
+        0.18167961600000002,
+        0.18545881,
+        0.180948944,
+        0.188638946,
+        0.19228077799999999
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "ERL",
+      "R": 5,
+      "mean_ms": 0.1560850192,
+      "std_ms": 0.005402669673835819,
+      "run_means_ms": [
+        0.16425257000000001,
+        0.15759497,
+        0.15553160800000002,
+        0.153231152,
+        0.149814796
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "MDSF",
+      "R": 5,
+      "mean_ms": 0.0937279008,
+      "std_ms": 0.0027315146837191247,
+      "run_means_ms": [
+        0.09314887200000001,
+        0.091828694,
+        0.096448304,
+        0.090567696,
+        0.096645938
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "HCVCS",
+      "R": 5,
+      "mean_ms": 0.3954501088,
+      "std_ms": 0.008302290743345212,
+      "run_means_ms": [
+        0.40006627,
+        0.404610126,
+        0.38242333399999995,
+        0.3945657,
+        0.395585114
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "TTTA",
+      "R": 5,
+      "mean_ms": 0.0801711008,
+      "std_ms": 0.002460013551530393,
+      "run_means_ms": [
+        0.078784728,
+        0.08023738400000001,
+        0.081243562,
+        0.08354294599999999,
+        0.07704688400000001
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "HHAC",
+      "R": 5,
+      "mean_ms": 0.0785119452,
+      "std_ms": 0.0012817080330196893,
+      "run_means_ms": [
+        0.07713537399999999,
+        0.077425714,
+        0.078409858,
+        0.080107842,
+        0.079480938
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "MDHR",
+      "R": 5,
+      "mean_ms": 0.210170268,
+      "std_ms": 0.003870618709817079,
+      "run_means_ms": [
+        0.207479426,
+        0.210815286,
+        0.212721364,
+        0.2051409,
+        0.214694364
+      ]
+    },
+    {
+      "dataset": "CICIDS-2018",
+      "algorithm": "HTSN",
+      "R": 5,
+      "mean_ms": 0.1038347104,
+      "std_ms": 0.004542967235833734,
+      "run_means_ms": [
+        0.10049668399999999,
+        0.10431301,
+        0.10714626,
+        0.109091252,
+        0.098126346
+      ]
+    }
+  ],
+  "baselines_unsw": [
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "OADSF",
+      "R": 5,
+      "mean_ms": 0.1798373788,
+      "std_ms": 0.007960845626154615,
+      "run_means_ms": [
+        0.179834568,
+        0.191296262,
+        0.170359048,
+        0.18274721,
+        0.174949806
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "ERL",
+      "R": 5,
+      "mean_ms": 0.1592010236,
+      "std_ms": 0.00902306939192217,
+      "run_means_ms": [
+        0.14797864600000002,
+        0.158365346,
+        0.163417176,
+        0.171796632,
+        0.154447318
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "MDSF",
+      "R": 5,
+      "mean_ms": 0.092631222,
+      "std_ms": 0.00586310322228289,
+      "run_means_ms": [
+        0.091357118,
+        0.089409494,
+        0.102701946,
+        0.087777154,
+        0.091910398
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "HCVCS",
+      "R": 5,
+      "mean_ms": 0.4016135436,
+      "std_ms": 0.01049395648826613,
+      "run_means_ms": [
+        0.40569866600000004,
+        0.401935574,
+        0.396364,
+        0.41610221999999997,
+        0.387967258
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "TTTA",
+      "R": 5,
+      "mean_ms": 0.0836415464,
+      "std_ms": 0.0038435906786634783,
+      "run_means_ms": [
+        0.090287894,
+        0.082439702,
+        0.081086442,
+        0.08337403,
+        0.081019664
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "HHAC",
+      "R": 5,
+      "mean_ms": 0.0779346244,
+      "std_ms": 0.006203953327295972,
+      "run_means_ms": [
+        0.088987162,
+        0.07489375999999999,
+        0.07478493,
+        0.07486696000000001,
+        0.07614031
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "MDHR",
+      "R": 5,
+      "mean_ms": 0.20146279800000003,
+      "std_ms": 0.010710972583357873,
+      "run_means_ms": [
+        0.21204498000000002,
+        0.19087025200000002,
+        0.21270234400000002,
+        0.19108688000000001,
+        0.200609534
+      ]
+    },
+    {
+      "dataset": "UNSW-NB15",
+      "algorithm": "HTSN",
+      "R": 5,
+      "mean_ms": 0.1013030876,
+      "std_ms": 0.0045732037844098735,
+      "run_means_ms": [
+        0.099419194,
+        0.101211314,
+        0.10436099,
+        0.10668493,
+        0.09483901
+      ]
+    }
+  ]
+}

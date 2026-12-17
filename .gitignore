@@ -1,0 +1,30 @@
+# Datasets, weights, and large raw artifacts (excluded to keep repository lightweight)
+data/
+models/
+outputs/
+*.csv
+!results/*.csv
+*.pt
+*.pth
+*.h5
+*.onnx
+*.gguf
+*.bin
+*.safetensors
+*.zip
+*.7z*
+*.tar.gz
+*.png
+*.jpg
+*.jsonl
+commands_*.jsonl
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
+*.log

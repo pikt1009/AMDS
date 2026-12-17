@@ -1,0 +1,117 @@
+# ==============================================================================
+# AMDS Unified Configuration (Paper: "Adaptive Mimic Defense with Executor
+# Scheduling based on Meta-Learning and LLM for Cloud Platform Management")
+# ==============================================================================
+# All paths support relative resolution from the repository root and can be
+# overridden via CLI arguments or environment variables:
+#   AMDS_CICIDS_DIR, AMDS_UNSW_DIR, AMDS_QWEN_GGUF, AMDS_OUT_DIR
+# ==============================================================================
+
+paths:
+  cicids_dir: "./data/cicids2018"
+  unsw_dir: "./data/unsw_nb15"
+  qwen_gguf: "./models/Qwen3-8B-Q4_K_M.gguf"
+  output_dir: "./outputs"
+
+datasets:
+  cicids2018:
+    capture_days_5day: ["02-14-2018.csv", "02-15-2018.csv", "02-16-2018.csv", "02-21-2018.csv", "03-02-2018.csv"]
+    extra_runtime_day: "02-28-2018.csv"
+    classes_6: ["benign", "dos", "brute_force", "bot", "infiltration", "other"]
+    heldout_unknown_class: "Bot"
+    drop_columns: ["Label", "Timestamp", "Dst Port"]
+    split_mode: "chronological_within_day_flow_disjoint"
+    split_ratios: [0.70, 0.15, 0.15]  # train / validation / test
+  unsw_nb15:
+    train_csv: "UNSW_NB15_training-set.csv"
+    test_csv: "UNSW_NB15_testing-set.csv"
+    classes_10: ["normal", "generic", "exploits", "fuzzers", "dos", "reconnaissance", "analysis", "backdoor", "shellcode", "worms"]
+    heldout_unknown_classes: ["Shellcode", "Worms"]
+    categorical_cols: ["proto", "service", "state"]
+    categorical_top_k: {proto: 15, service: 12, state: 10}
+    split_mode: "fingerprint_disjoint"
+    split_ratios: [0.70, 0.15, 0.15]
+
+aim:
+  packet_window_size_P: 10
+  packet_payload_bytes_L: 1486
+  channels: 3                         # [normalized bytes, log(1 + dt), direction]
+  dca_hidden_dim: 8                   # Directional Channel Attention (2 -> 8 -> 2)
+  cnn_channels: [32, 64]              # Asymmetric 1x3 + 3x1 blocks
+  early_exit_threshold_tau: 0.95      # Eq. (6) high-confidence early exit
+  label_smoothing_eps: 0.10           # Eq. (6) weighted CE smoothing
+  perturbation_ratio: 0.10            # 10% Gaussian perturbation evaluation
+  val_max_fpr: 0.05                   # Validation-only threshold calibration target
+
+daml:
+  inner_steps_online: 5
+  inner_steps_offline: 3
+  alpha_backbone: 1.0e-4              # Hierarchical inner LR for conv blocks
+  alpha_head: 1.0e-3                  # Hierarchical inner LR for attention & heads
+  inner_stop_epsilon: 1.0e-4
+  implicit_hessian_eta_imp: 1.0e-2    # Eq. (2) (I + eta_imp * H_i)^-1
+  minres_tolerance: 1.0e-5
+  minres_max_iter: 20
+  meta_lr_beta0: 1.0e-3               # Adaptive meta-LR beta_t = beta0 / (1 + chi_beta * L_val)
+  meta_lr_chi_beta: 1.0
+  rollback_deviation_delta_dev: 0.10  # Rollback when loss > (1 + 0.10) * baseline
+  checkpoint_buffer_size: 5           # |B_g|
+  historical_baseline_window: 10
+
+sl_qwen:
+  model_name: "Qwen3-8B-Q4_K_M"
+  inference_mode: "single_step_first_token_logit_with_kv_reuse"
+  n_ctx: 2048
+  n_batch: 512
+  n_gpu_layers: -1                    # Full GPU offload
+  flash_attn: true
+  threat_history_len: 10
+  confidence_sensitivity_lambda_u: 1.0
+  semantic_calibration_kappa: 0.5     # Eq. (4)
+  predictive_gain_rho: 0.1            # Eq. (3) lambda_pred = rho * (1 - u^(t))
+
+scheduling:
+  executor_pool_N: 10
+  redundancy_levels_R: [2, 3, 4, 5]
+  runtime_benchmark_R: 5
+  q_learning:
+    action_step: 0.1                  # Discretized weight simplex (66 valid (w_d, w_h, w_c) triples)
+    learning_rate_eta_q: 0.4
+    discount_factor_gamma_q: 0.2
+    epsilon_start: 0.10
+    epsilon_end: 0.01
+    epsilon_decay_steps: 1000
+  confidence_params:
+    history_weight_xi: 0.9            # C_i(t) historical persistence
+    reliability_weight_phi: 0.5
+    decay_lambda: 0.1
+
+evaluation:
+  seeds: [42, 43, 44, 45, 46]
+  runtime_benchmark:
+    repeats: 5
+    warmup_cycles_per_run: 20
+    measured_cycles_per_run: 200      # 5 x 200 = 1,000 measured cycles per dataset
+    cuda_sync_at_stage_boundaries: true
+
+baselines:
+  shared_cnn_channels: [32, 64]       # StandardCNN (no DCA, PE, DAML, early-exit)
+  shared_cnn_train_epochs: 4
+  oadsf:
+    dqn_hidden_dims: [128, 128, 64]
+    attack_graph_hops: 3
+    replay_capacity: 512
+    batch_size: 32
+    lr: 1.0e-3
+    gamma: 0.95
+    target_soft_tau: 0.05
+  erl:
+    actor_hidden_dims: [128, 128]
+    critic_hidden_dims: [128, 128]
+    rollout_len: 16
+    ppo_epochs: 3
+    clip_eps: 0.20
+    lr: 3.0e-4
+  hcvcs:
+    topsis_weights: [0.55, 0.30, 0.15] # [heterogeneity, confidence, risk]
+    candidate_combinations_at_R5: 252  # C(10, 5)
